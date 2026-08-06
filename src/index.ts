@@ -1,7 +1,7 @@
-import { MemoryStore } from "./store.js";
+import { JsonFileStore } from "./store.js";
 import { runCli } from "./cli.js";
 
-const store = new MemoryStore();
+const store = new JsonFileStore();
 
 runCli(store).catch((err) => {
   console.error("Error inesperado:", err);

@@ -1,5 +1,5 @@
 import prompts from "prompts";
-import { MemoryStore } from "./store.js";
+import { JsonFileStore } from "./store.js";
 import { Category, Component } from "./types.js";
 
 const CATEGORIES: Category[] = [
@@ -22,9 +22,10 @@ function formatComponent(c: Component): string {
   )} | stock: ${c.stock}`;
 }
 
-export async function runCli(store: MemoryStore): Promise<void> {
-  console.log("=== Marketplace de Componentes de PC (Fase 1: almacenamiento en RAM) ===");
-  console.log("Los datos viven solo en memoria. Si cierras la app, se pierden.\n");
+export async function runCli(store: JsonFileStore): Promise<void> {
+  console.log("=== Marketplace de Componentes de PC (Fase 2: almacenamiento en disco) ===");
+  console.log(`Los datos se guardan en: ${store.dataFilePath}`);
+  console.log("Si cierras la app y la vuelves a abrir, el catálogo sigue ahí.\n");
 
   let running = true;
   while (running) {
@@ -74,10 +75,10 @@ export async function runCli(store: MemoryStore): Promise<void> {
     if (running) console.log();
   }
 
-  console.log("\nCerrando la aplicación... toda la información en RAM se perderá.");
+  console.log(`\nCerrando la aplicación. Los datos quedaron guardados en ${store.dataFilePath}.`);
 }
 
-function listComponents(store: MemoryStore): void {
+function listComponents(store: JsonFileStore): void {
   const components = store.listComponents();
   if (components.length === 0) {
     console.log("No hay componentes registrados.");
@@ -86,7 +87,7 @@ function listComponents(store: MemoryStore): void {
   components.forEach((c) => console.log(formatComponent(c)));
 }
 
-async function addComponent(store: MemoryStore): Promise<void> {
+async function addComponent(store: JsonFileStore): Promise<void> {
   const answers = await prompts([
     {
       type: "text",
@@ -134,7 +135,7 @@ async function addComponent(store: MemoryStore): Promise<void> {
   console.log(`Componente agregado: ${formatComponent(component)}`);
 }
 
-async function searchComponents(store: MemoryStore): Promise<void> {
+async function searchComponents(store: JsonFileStore): Promise<void> {
   const { query } = await prompts({
     type: "text",
     name: "query",
@@ -150,7 +151,7 @@ async function searchComponents(store: MemoryStore): Promise<void> {
 }
 
 async function pickComponentId(
-  store: MemoryStore,
+  store: JsonFileStore,
   message: string
 ): Promise<number | undefined> {
   const components = store.listComponents();
@@ -167,7 +168,7 @@ async function pickComponentId(
   return id;
 }
 
-async function editComponent(store: MemoryStore): Promise<void> {
+async function editComponent(store: JsonFileStore): Promise<void> {
   const id = await pickComponentId(store, "¿Qué componente deseas editar?");
   if (id === undefined) return;
   const current = store.findComponent(id);
@@ -199,7 +200,7 @@ async function editComponent(store: MemoryStore): Promise<void> {
   console.log("Componente actualizado.");
 }
 
-async function removeComponent(store: MemoryStore): Promise<void> {
+async function removeComponent(store: JsonFileStore): Promise<void> {
   const id = await pickComponentId(store, "¿Qué componente deseas eliminar?");
   if (id === undefined) return;
   const { confirm } = await prompts({
@@ -213,7 +214,7 @@ async function removeComponent(store: MemoryStore): Promise<void> {
   console.log("Componente eliminado.");
 }
 
-async function buyComponent(store: MemoryStore): Promise<void> {
+async function buyComponent(store: JsonFileStore): Promise<void> {
   const id = await pickComponentId(store, "¿Qué componente deseas comprar?");
   if (id === undefined) return;
   const { quantity } = await prompts({
@@ -233,7 +234,7 @@ async function buyComponent(store: MemoryStore): Promise<void> {
   );
 }
 
-function listSales(store: MemoryStore): void {
+function listSales(store: JsonFileStore): void {
   const sales = store.listSales();
   if (sales.length === 0) {
     console.log("No hay ventas registradas.");

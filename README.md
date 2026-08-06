@@ -2,12 +2,16 @@
 
 App de consola para un marketplace de componentes de PC (CPU, GPU, RAM, etc.).
 
-## Fase 1 — almacenamiento en RAM (rama `feat/ram-only`)
+## Fase 2 — almacenamiento en disco (rama `main`, versión actual)
 
-En esta fase, **todo el catálogo y el historial de ventas viven en variables
-del proceso** (`MemoryStore`, en [`src/store.ts`](src/store.ts)). No se lee ni
-se escribe ningún archivo. Cuando el proceso termina, el sistema operativo
-libera esa memoria y los datos desaparecen para siempre.
+El catálogo y el historial de ventas se guardan en un archivo JSON
+(`data/marketplace.json`) mediante `JsonFileStore`, en
+[`src/store.ts`](src/store.ts). Al iniciar, la app carga ese archivo si
+existe; en cada cambio (agregar, editar, eliminar, comprar), lo vuelve a
+escribir. Por eso los datos sobreviven a cerrar y volver a abrir la app.
+
+> La versión anterior, que guardaba todo solo en memoria (RAM) y perdía los
+> datos al cerrar la app, está congelada en la rama `feat/ram-only`.
 
 ### Instalación
 
@@ -32,17 +36,16 @@ Verás un menú interactivo para:
 - Ver historial de ventas
 - Salir
 
-### Cómo comprobar que los datos solo viven en RAM
+### Cómo comprobar que los datos persisten en disco
 
 1. Ejecuta `npm run dev`.
 2. Agrega uno o más componentes (por ejemplo, una GPU).
 3. Usa "Listar componentes" y confirma que aparece.
 4. Selecciona "Salir" (o `Ctrl+C`) para cerrar la app.
-5. Vuelve a ejecutar `npm run dev`.
-6. Usa "Listar componentes" de nuevo: el catálogo está vacío. El componente
-   que agregaste en el paso 2 no sobrevivió porque nunca se guardó en disco.
+5. Revisa `data/marketplace.json`: ahí está el componente que agregaste.
+6. Vuelve a ejecutar `npm run dev` y usa "Listar componentes" de nuevo: el
+   componente sigue ahí, porque esta vez sí se guardó en disco.
 
-## Fase 2 — almacenamiento en disco (rama `main`)
-
-Pendiente: se agregará persistencia en un archivo JSON para que el catálogo
-sobreviva entre ejecuciones.
+El archivo `data/marketplace.json` no se versiona en git (ver
+[`.gitignore`](.gitignore)), igual que cualquier dato generado en tiempo de
+ejecución de una app real.
