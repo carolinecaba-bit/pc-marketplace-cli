@@ -1,0 +1,21 @@
+{
+  "name": "pc-marketplace-cli",
+  "version": "1.0.0",
+  "description": "Consola para un marketplace de componentes de PC",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "prompts": "^2.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/prompts": "^2.4.9",
+    "tsx": "^4.16.2",
+    "typescript": "^5.5.4"
+  }
+}
