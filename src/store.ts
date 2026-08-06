@@ -53,6 +53,10 @@ export class JsonFileStore {
     return DATA_FILE;
   }
 
+  get storageInfo(): string {
+    return `Guardado en disco:\n${DATA_FILE}`;
+  }
+
   listComponents(): Component[] {
     return [...this.data.components];
   }

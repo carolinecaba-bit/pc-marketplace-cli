@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>PC Marketplace</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">🛒 PC Marketplace</div>
+        <nav>
+          <button class="nav-item active" data-view="catalog">Catálogo</button>
+          <button class="nav-item" data-view="sales">Ventas</button>
+        </nav>
+        <div class="sidebar-footer" id="storage-info"></div>
+      </aside>
+
+      <main class="content">
+        <section id="view-catalog" class="view active">
+          <header class="view-header">
+            <h1>Catálogo</h1>
+            <div class="toolbar">
+              <input
+                id="search-input"
+                type="search"
+                placeholder="Buscar por nombre, categoría o marca..."
+              />
+              <button id="add-btn" class="btn btn-primary">
+                + Agregar componente
+              </button>
+            </div>
+          </header>
+          <div id="empty-catalog" class="empty-state hidden">
+            <p>No hay componentes todavía. Agrega el primero.</p>
+          </div>
+          <div id="component-grid" class="component-grid"></div>
+        </section>
+
+        <section id="view-sales" class="view">
+          <header class="view-header">
+            <h1>Historial de ventas</h1>
+          </header>
+          <div id="empty-sales" class="empty-state hidden">
+            <p>Todavía no hay ventas registradas.</p>
+          </div>
+          <table id="sales-table" class="sales-table hidden">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Componente</th>
+                <th>Cantidad</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="component-dialog" class="dialog">
+      <form id="component-form" method="dialog">
+        <h2 id="dialog-title">Agregar componente</h2>
+        <label>
+          Nombre
+          <input name="name" required />
+        </label>
+        <label>
+          Categoría
+          <select name="category"></select>
+        </label>
+        <label>
+          Marca
+          <input name="brand" required />
+        </label>
+        <div class="form-row">
+          <label>
+            Precio (USD)
+            <input name="price" type="number" min="0.01" step="0.01" required />
+          </label>
+          <label>
+            Stock
+            <input name="stock" type="number" min="0" step="1" required />
+          </label>
+        </div>
+        <label>
+          Descripción
+          <textarea name="description" rows="2"></textarea>
+        </label>
+        <div class="dialog-actions">
+          <button type="button" id="cancel-btn" class="btn btn-secondary">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="buy-dialog" class="dialog dialog-small">
+      <form id="buy-form" method="dialog">
+        <h2>Comprar <span id="buy-component-name"></span></h2>
+        <label>
+          Cantidad
+          <input name="quantity" type="number" min="1" step="1" value="1" required />
+        </label>
+        <p id="buy-error" class="form-error hidden"></p>
+        <div class="dialog-actions">
+          <button type="button" id="buy-cancel-btn" class="btn btn-secondary">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-primary">Confirmar compra</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="confirm-dialog" class="dialog dialog-small">
+      <form id="confirm-form" method="dialog">
+        <h2>¿Eliminar este componente?</h2>
+        <p id="confirm-message"></p>
+        <div class="dialog-actions">
+          <button type="button" id="confirm-cancel-btn" class="btn btn-secondary">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-danger">Eliminar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>
