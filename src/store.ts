@@ -10,6 +10,10 @@ export class MemoryStore {
   private nextComponentId = 1;
   private nextSaleId = 1;
 
+  get storageInfo(): string {
+    return "En memoria (RAM):\nse perderá todo al cerrar la app.";
+  }
+
   listComponents(): Component[] {
     return [...this.components];
   }

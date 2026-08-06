@@ -1,13 +1,21 @@
-# PC Marketplace CLI
+# PC Marketplace
 
-App de consola para un marketplace de componentes de PC (CPU, GPU, RAM, etc.).
+App de escritorio (Electron) para un marketplace de componentes de PC (CPU,
+GPU, RAM, etc.): catálogo con búsqueda, alta/edición/eliminación de
+componentes, compra con descuento de stock, e historial de ventas.
 
-## Fase 1 — almacenamiento en RAM (rama `feat/ram-only`)
+## Fase 1 — almacenamiento en RAM (rama `feat/ram-only`, versión actual)
 
-En esta fase, **todo el catálogo y el historial de ventas viven en variables
-del proceso** (`MemoryStore`, en [`src/store.ts`](src/store.ts)). No se lee ni
-se escribe ningún archivo. Cuando el proceso termina, el sistema operativo
-libera esa memoria y los datos desaparecen para siempre.
+Todo el catálogo y el historial de ventas viven en variables del proceso
+(`MemoryStore`, en [`src/store.ts`](src/store.ts)). No se lee ni se escribe
+ningún archivo. La ventana (proceso "renderer", en [`renderer/`](renderer))
+habla con ese store a través de IPC, expuesto de forma segura desde el
+proceso principal ([`src/main/main.ts`](src/main/main.ts) y
+[`src/main/preload.ts`](src/main/preload.ts)). Cuando cierras la app, el
+proceso termina, el sistema operativo libera esa memoria y los datos
+desaparecen para siempre.
+
+> La versión que persiste en disco (archivo JSON) está en la rama `main`.
 
 ### Instalación
 
@@ -18,31 +26,35 @@ npm install
 ### Uso
 
 ```bash
-npm run dev
+npm start
 ```
 
-Verás un menú interactivo para:
+Se abre una ventana con:
 
-- Listar componentes
-- Agregar componente
-- Buscar componente
-- Editar componente
-- Eliminar componente
-- Comprar componente (descuenta stock y registra la venta)
-- Ver historial de ventas
-- Salir
+- **Catálogo**: buscar, agregar, editar, eliminar y comprar componentes
+  (comprar descuenta stock y registra la venta).
+- **Ventas**: historial de todas las compras realizadas.
 
 ### Cómo comprobar que los datos solo viven en RAM
 
-1. Ejecuta `npm run dev`.
+1. Ejecuta `npm start`.
 2. Agrega uno o más componentes (por ejemplo, una GPU).
-3. Usa "Listar componentes" y confirma que aparece.
-4. Selecciona "Salir" (o `Ctrl+C`) para cerrar la app.
-5. Vuelve a ejecutar `npm run dev`.
-6. Usa "Listar componentes" de nuevo: el catálogo está vacío. El componente
-   que agregaste en el paso 2 no sobrevivió porque nunca se guardó en disco.
+3. Confirma que aparece en el catálogo.
+4. Cierra la ventana de la app.
+5. Vuelve a ejecutar `npm start`: el catálogo está vacío. El componente que
+   agregaste no sobrevivió porque nunca se guardó en disco.
 
-## Fase 2 — almacenamiento en disco (rama `main`)
+## Estructura del proyecto
 
-Pendiente: se agregará persistencia en un archivo JSON para que el catálogo
-sobreviva entre ejecuciones.
+```
+src/
+  types.ts          Tipos compartidos (Component, Sale)
+  store.ts          Lógica de negocio en memoria (sin persistencia)
+  main/
+    main.ts         Proceso principal de Electron (ventana + IPC)
+    preload.ts       Puente seguro entre el proceso principal y la ventana
+renderer/
+  index.html        Estructura de la ventana
+  styles.css        Estilos
+  renderer.js        Lógica de la interfaz (catálogo, formularios, ventas)
+```
