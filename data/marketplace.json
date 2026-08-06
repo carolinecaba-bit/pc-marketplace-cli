@@ -1,0 +1,16 @@
+{
+  "components": [
+    {
+      "id": 1,
+      "name": "Mouse",
+      "category": "Other",
+      "brand": "IDK",
+      "price": 5,
+      "stock": 3,
+      "description": "el mouse mas cool"
+    }
+  ],
+  "sales": [],
+  "nextComponentId": 2,
+  "nextSaleId": 1
+}
